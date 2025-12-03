@@ -1,0 +1,28 @@
+syntax = "proto3";
+
+option java_multiple_files = true;
+option java_package = "com.telxira";
+
+message SmsCampaignStatusesRequest {
+  int64 campaignId = 1;
+  repeated string receivers = 2;
+}
+
+message SmsCampaignStatusesResponse {
+  repeated SmsMessage content = 1;
+}
+
+message SmsMessage {
+  int64 id = 1;
+  string sender = 2;
+  string receiver = 3;
+  string message = 4;
+  int32 numParts = 5;
+  string createDateTime = 6;
+  string lastStatus = 7;
+  optional int64 campaignId = 8;
+}
+
+service SmsCampaignStatusesPullService {
+  rpc retrieveSmsCampaignStatuses(SmsCampaignStatusesRequest) returns (SmsCampaignStatusesResponse);
+}

@@ -1,0 +1,7 @@
+/target/
+/.idea/
+/src/main/resources/application-local.properties
+/development/min.io/
+/min.io/
+
+/.jpb/

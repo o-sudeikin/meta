@@ -1,0 +1,5 @@
+include:
+  - project: 'score-digital/cicd-templates'
+    file: 'build-test-deploy-dev.yaml'
+    ref: 'main'
+image: maven:3-eclipse-temurin-17

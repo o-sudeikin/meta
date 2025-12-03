@@ -1,0 +1,10 @@
+start transaction;
+set foreign_key_checks = 0;
+truncate table meta_message_rate;
+truncate table meta_message;
+truncate table meta_target;
+truncate table meta_phone_number;
+truncate table meta_account;
+truncate table meta_tenant;
+set foreign_key_checks = 1;
+commit;

@@ -1,0 +1,16 @@
+syntax = "proto3";
+
+option java_multiple_files = true;
+option java_package = "com.telxira";
+
+message ResellerCustomerRequest {
+  string customerResellerUuid = 1;
+}
+
+message ResellerCustomerResponse {
+  bool isReseller = 1;
+  repeated string customerIds = 2;
+}
+service ResellerPullService {
+  rpc retrieveCustomerIdsForReseller(ResellerCustomerRequest) returns (ResellerCustomerResponse);
+}

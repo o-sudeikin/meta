@@ -1,0 +1,26 @@
+syntax = "proto3";
+
+option java_multiple_files = true;
+option java_package = "com.telxira";
+
+message ContactCampaignInfoRequest {
+  string customerUuid = 1;
+  repeated string destinations = 2;
+}
+
+message ContactCampaignInfoResponse {
+ repeated ContactCampaignInfoEntry content = 1;
+}
+
+message ContactCampaignInfoEntry {
+  string name = 1;
+  string number = 2;
+  bool foundInContacts = 3;
+  int64 contactId = 4;
+  int64 campaignId = 5;
+  string campaignName = 6;
+}
+
+service ContactCampaignInfoPullService {
+  rpc retrieveContactCampaignInfo(ContactCampaignInfoRequest) returns (ContactCampaignInfoResponse);
+}

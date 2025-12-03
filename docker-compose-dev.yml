@@ -1,0 +1,37 @@
+version: "3.7"
+services:
+  app:
+    image: "${DOCKER_IMG}"
+    container_name: "${CI_PROJECT_NAME}"
+    environment:
+      - "SPRING_RABBITMQ_HOST=${SPRING_RABBITMQ_HOST}"
+      - "SPRING_RABBITMQ_PORT=${SPRING_RABBITMQ_PORT}"
+      - "SPRING_RABBITMQ_USERNAME=${SPRING_RABBITMQ_USERNAME}"
+      - "SPRING_RABBITMQ_PASSWORD=${SPRING_RABBITMQ_PASSWORD}"
+      - "SPRING_RABBITMQ_VIRTUALHOST=${SPRING_RABBITMQ_VIRTUALHOST}"
+      - "SPRING_DATASOURCE_URL=${SPRING_DATASOURCE_URL}"
+      - "SPRING_DATASOURCE_USERNAME=${SPRING_DATASOURCE_UERNAME}"
+      - "SPRING_DATASOURCE_PASSWORD=${SPRING_DATASOURCE_PASSWORD}"
+      - "PREMISE_AWS_CREDENTIALS_ACCESSKEY=${PREMISE_AWS_CREDENTIALS_ACCESSKEY}"
+      - "PREMISE_AWS_CREDENTIALS_SECRETKEY=${PREMISE_AWS_CREDENTIALS_SECRETKEY}"
+      - "PREMISE_AWS_ENDPOINT=${PREMISE_AWS_ENDPOINT}"
+      - "SERVER_PUBLIC_BASE_URL=${SERVER_PUBLIC_BASE_URL}"
+      - "TZ=Europe/Zurich"
+      - "JAVA_TOOL_OPTIONS=${JAVA_TOOL_OPTIONS} -XX:MaxDirectMemorySize=128M"
+      - "SPRING_PROFILES_ACTIVE=${SPRING_PROFILES_ACTIVE:-dev}"
+      - "GRPC_HOST=${GRPC_HOST:-localhost:50051}"
+    restart: "on-failure:5"
+    networks:
+      - traefik_default
+    labels:
+      - io.portainer.accesscontrol.teams=scoredigital
+      - "traefik.enable=true"
+      - "traefik.http.routers.${CI_PROJECT_NAME}.rule=Host(`${PUB_FQDN}`) && PathPrefix(`/`)"
+      - "traefik.http.services.app-${CI_PROJECT_NAME}.loadbalancer.server.port=8999"
+      - "traefik.http.routers.${CI_PROJECT_NAME}.entrypoints=web-secure"
+      - "traefik.http.routers.${CI_PROJECT_NAME}.tls.certresolver=le-myresolver"
+      - "traefik.docker.network=traefik_default"
+networks:
+  traefik_default:
+    external:
+      name: traefik_default

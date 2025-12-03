@@ -1,0 +1,6 @@
+-- liquibase formatted sql
+-- changeset pricing-localDateTime-to-localDate:1
+
+ALTER TABLE your_table
+    ALTER COLUMN start_date TYPE DATE USING start_date::DATE,
+    ALTER COLUMN end_date TYPE DATE USING end_date::DATE;

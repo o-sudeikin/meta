@@ -1,0 +1,96 @@
+package com.telxira.smsportal.meta.outbound.meta.messenger;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.telxira.smsportal.meta.outbound.meta.whatsapp.WhatsAppRestClient;
+import feign.RetryableException;
+import lombok.Data;
+import lombok.experimental.Accessors;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.context.annotation.Bean;
+import org.springframework.http.codec.json.Jackson2JsonDecoder;
+import org.springframework.http.codec.json.Jackson2JsonEncoder;
+import org.springframework.web.reactive.function.client.ExchangeStrategies;
+import reactivefeign.ReactiveOptions;
+import reactivefeign.client.ReactiveHttpResponse;
+import reactivefeign.client.log.DefaultReactiveLogger;
+import reactivefeign.client.log.ReactiveLoggerListener;
+import reactivefeign.client.statushandler.ReactiveStatusHandler;
+import reactivefeign.client.statushandler.ReactiveStatusHandlers;
+import reactivefeign.retry.BasicReactiveRetryPolicy;
+import reactivefeign.retry.ReactiveRetryPolicy;
+import reactivefeign.webclient.WebClientFeignCustomizer;
+import reactivefeign.webclient.WebReactiveOptions;
+
+import java.time.Clock;
+import java.time.Instant;
+import java.util.Date;
+import java.util.function.BiFunction;
+
+import static com.telxira.smsportal.JacksonConfig.META_OBJECT_MAPPER;
+import static org.springframework.http.MediaType.APPLICATION_JSON;
+
+public class MessengerAndInstagramClientConfig {
+
+    private static final int TIMEOUT = 120000;
+
+    private final ObjectMapper metaObjectMapper;
+
+    public MessengerAndInstagramClientConfig(
+            @Qualifier(META_OBJECT_MAPPER) ObjectMapper metaObjectMapper
+    ) {
+        this.metaObjectMapper = metaObjectMapper;
+    }
+
+    @Bean
+    public ReactiveLoggerListener messengerLoggerListener() {
+        return new DefaultReactiveLogger(Clock.systemUTC(), LoggerFactory.getLogger(WhatsAppRestClient.class));
+    }
+
+    @Bean
+    public ReactiveRetryPolicy messengerReactiveRetryPolicy(RetryConfig config) {
+        return BasicReactiveRetryPolicy.retryWithBackoff(config.numOfRetries, config.retryIntervalMs);
+    }
+
+    @Bean
+    public ReactiveStatusHandler messengerReactiveStatusHandler() {
+        return ReactiveStatusHandlers.throwOnStatus(
+                (status) -> (status == 500), createError()
+        );
+    }
+
+    private BiFunction<String, ReactiveHttpResponse, Throwable> createError() {
+        return (methodKey, response) -> new RetryableException(response.status(), "", null, Date.from(Instant.EPOCH), null);
+    }
+
+    @Bean
+    public WebClientFeignCustomizer messengerWhatsAppWebClientFeignCustomizer() {
+        return builder -> builder.exchangeStrategies(
+                ExchangeStrategies
+                        .builder()
+                        .codecs(configurer -> {
+                            configurer.registerDefaults(false);
+                            configurer.customCodecs().register(new Jackson2JsonEncoder(metaObjectMapper, APPLICATION_JSON));
+                            configurer.customCodecs().register(new Jackson2JsonDecoder(metaObjectMapper, APPLICATION_JSON));
+                        }).build()
+        );
+    }
+
+    @Bean
+    public ReactiveOptions messengerReactiveOptions() {
+        return new WebReactiveOptions.Builder()
+                .setReadTimeoutMillis(TIMEOUT)
+                .setWriteTimeoutMillis(TIMEOUT)
+                .setResponseTimeoutMillis(TIMEOUT)
+                .setConnectTimeoutMillis(TIMEOUT)
+                .build();
+    }
+
+    @Data
+    @Accessors(fluent = true, chain = true)
+    public static class RetryConfig {
+        private int numOfRetries;
+        private int retryIntervalMs;
+    }
+
+}

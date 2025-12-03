@@ -1,0 +1,1 @@
+alter table meta_account ADD UNIQUE (tenant_id);

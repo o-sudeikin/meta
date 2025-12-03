@@ -1,0 +1,82 @@
+[
+  {
+    "dialCode": "1",
+    "name": "Canada",
+    "code": "CA"
+  },
+  {
+    "dialCode": "1",
+    "name": "USA",
+    "code": "US"
+  },
+  {
+    "dialCode": "33",
+    "name": "France",
+    "code": "FR"
+  },
+  {
+    "dialCode": "380",
+    "name": "Ukraine",
+    "code": "UA"
+  },
+  {
+    "dialCode": "39",
+    "name": "Italy",
+    "code": "IT"
+  },
+  {
+    "dialCode": "41",
+    "name": "Switzerland",
+    "code": "CH"
+  },
+  {
+    "dialCode": "44",
+    "name": "United Kingdom",
+    "code": "GB"
+  },
+  {
+    "dialCode": "48",
+    "name": "Poland",
+    "code": "PL"
+  },
+  {
+    "dialCode": "49",
+    "name": "Germany",
+    "code": "DE"
+  },
+  {
+    "dialCode": "62",
+    "name": "Indonesia",
+    "code": "ID"
+  },
+  {
+    "dialCode": "63",
+    "name": "Philippines",
+    "code": "PH"
+  },
+  {
+    "dialCode": "65",
+    "name": "Singapore",
+    "code": "SG"
+  },
+  {
+    "dialCode": "92",
+    "name": "Pakistan",
+    "code": "PK"
+  },
+  {
+    "dialCode": "968",
+    "name": "Oman",
+    "code": "OM"
+  },
+  {
+    "dialCode": "971",
+    "name": "United Arab Emirates",
+    "code": "AE"
+  },
+  {
+    "dialCode": "974",
+    "name": "Qatar",
+    "code": "QA"
+  }
+]
